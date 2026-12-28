@@ -2,7 +2,7 @@ master - .Net5 version
 
 master_net31 - 3.x version
 
-Unofficial Blob and NET7 package here:
+Unofficial Blob and .NET 10 package here:
 * [DnetIndexedDbTs](https://www.nuget.org/packages/DnetIndexedDbTs/) [![NuGet version (DnetIndexedDbTs)](https://img.shields.io/nuget/v/DnetIndexedDbTs.svg?style=flat-square)](https://www.nuget.org/packages/DnetIndexedDbTs/)
 
 
@@ -528,7 +528,7 @@ OR
 
 ### Add a binary blob to the store
 
-```string AddBlobItem<TEntity>(string objectStoreName, TEntity item, string mimeType, string key = "")```
+```ValueTask<string> AddBlobItem<TEntity>(string objectStoreName, TEntity item, string mimeType, string key = "")```
 
 ```CSharp
   var result = await BlobDb.AddBlobItem<byte[]>("StoreName", Blob,"image/jpeg", "myrecordkey1");
@@ -536,10 +536,10 @@ OR
 
 ### Update binary blob in the store
 
-```string UpdateBlobByKey<TEntity>(string objectStoreName, TEntity item, string mimeType, string key)```
+```ValueTask<string> UpdateBlobByKey<TEntity>(string objectStoreName, TEntity item, string mimeType, string key)```
 
 ```CSharp
-  var result = BlobDb.UpdateBlobByKey<byte[]>("StoreName", Blob, "image/png", "myrecordkey1");
+  var result = await BlobDb.UpdateBlobByKey<byte[]>("StoreName", Blob, "image/png", "myrecordkey1");
 ```
 
 ### Get marshalled base 64 encoded blob from the store (slow!)

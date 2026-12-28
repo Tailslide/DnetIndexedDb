@@ -1182,38 +1182,24 @@ window.dnetindexeddbinterop = (function () {
             return await deleteDb(dbModel).pipe(Rx.operators.take(1)).toPromise();
         },
 
-        addBlobItem: async function (fields, item) {
-            // extract unmarshalled fields from struct
-            const dbModelGuid = Blazor.platform.readStringField(fields, 0);
-            const objectStoreName = Blazor.platform.readStringField(fields, 8);
-            let key = Blazor.platform.readStringField(fields, 16);
-            const mimeType = Blazor.platform.readStringField(fields, 24);
+        addBlobItem: async function (indexedDbDatabaseModel, objectStoreName, item, mimeType, key) {
             console.log(`Adding file with mime type ${mimeType}`);
             if (key === "") key = null;
-            const dbModel = getDbModel(dbModelGuid).dbModel;
+            const dbModel = getDbModel(indexedDbDatabaseModel.dbModelGuid).dbModel;
 
-            // create blob from array
-            const dataPtr = Blazor.platform.getArrayEntryPtr(item, 0, 4);
-            const length = Blazor.platform.getArrayLength(item);
-            var blob = new Blob([new Uint8Array(Module.HEAPU8.buffer, dataPtr, length)], { type: mimeType });
+            // byte[] arrives from .NET as a Uint8Array
+            const blob = new Blob([item], { type: mimeType });
 
             return await addBlobItem(dbModel, objectStoreName, blob, key).pipe(Rx.operators.take(1)).toPromise();
         },
 
-        updateBlobItem: async function (fields, item) {
-            // extract unmarshalled fields from struct
-            const dbModelGuid = Blazor.platform.readStringField(fields, 0);
-            const objectStoreName = Blazor.platform.readStringField(fields, 8);
-            let key = Blazor.platform.readStringField(fields, 16);
-            const mimeType = Blazor.platform.readStringField(fields, 24);
+        updateBlobItem: async function (indexedDbDatabaseModel, objectStoreName, item, mimeType, key) {
             console.log(`Updating file with mime type ${mimeType}`);
             if (key === "") key = null;
-            const dbModel = getDbModel(dbModelGuid).dbModel;
+            const dbModel = getDbModel(indexedDbDatabaseModel.dbModelGuid).dbModel;
 
-            // create blob from array
-            const dataPtr = Blazor.platform.getArrayEntryPtr(item, 0, 4);
-            const length = Blazor.platform.getArrayLength(item);
-            var blob = new Blob([new Uint8Array(Module.HEAPU8.buffer, dataPtr, length)], { type: mimeType });
+            // byte[] arrives from .NET as a Uint8Array
+            const blob = new Blob([item], { type: mimeType });
 
             return await updateBlobItem(dbModel, objectStoreName, blob, key).pipe(Rx.operators.take(1)).toPromise();
         },
