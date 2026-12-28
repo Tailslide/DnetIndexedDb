@@ -67,22 +67,6 @@ namespace DnetIndexedDb
             return await _jsRuntime.InvokeAsync<string>("dnetindexeddbinterop.deleteDb", _indexedDbDatabaseModel);
         }
 
-        [StructLayout(LayoutKind.Explicit)]
-        private struct AddBlobStruct
-        {
-            [FieldOffset(0)]
-            public string DbModelGuid;
-
-            [FieldOffset(8)]
-            public string objectStoreName;
-
-            [FieldOffset(16)]
-            public string key;
-
-            [FieldOffset(24)]
-            public string mimeType;
-        }
-
         /// <summary>
         /// Add records to a given data store
         /// </summary>
@@ -92,17 +76,9 @@ namespace DnetIndexedDb
         /// <param name="key"></param>
         /// <param name="mimeType"></param>
         /// <returns></returns>
-        public string AddBlobItem<TEntity>(string objectStoreName, TEntity item, string mimeType, string key = "")
+        public async ValueTask<string> AddBlobItem<TEntity>(string objectStoreName, TEntity item, string mimeType, string key = "")
         {
-            var addblob = new AddBlobStruct
-            {
-                DbModelGuid = _indexedDbDatabaseModel.DbModelGuid,
-                objectStoreName = objectStoreName,
-                key = key,
-                mimeType = mimeType
-            };
-            var unmarshalledRuntime = (IJSUnmarshalledRuntime)_jsRuntime;
-            return unmarshalledRuntime.InvokeUnmarshalled<AddBlobStruct, TEntity, string> ("dnetindexeddbinterop.addBlobItem", addblob, item);
+            return await _jsRuntime.InvokeAsync<string>("dnetindexeddbinterop.addBlobItem", _indexedDbDatabaseModel, objectStoreName, item, mimeType, key);
         }
 
         /// <summary>
@@ -199,17 +175,9 @@ namespace DnetIndexedDb
         /// <param name="key"></param>
         /// <param name="mimeType"></param>
         /// <returns></returns>
-        public string UpdateBlobByKey<TEntity>(string objectStoreName, TEntity item, string mimeType, string key)
+        public async ValueTask<string> UpdateBlobByKey<TEntity>(string objectStoreName, TEntity item, string mimeType, string key)
         {
-            var addblob = new AddBlobStruct
-            {
-                DbModelGuid = _indexedDbDatabaseModel.DbModelGuid,
-                objectStoreName = objectStoreName,
-                key = key,
-                mimeType = mimeType
-            };
-            var unmarshalledRuntime = (IJSUnmarshalledRuntime)_jsRuntime;
-            return unmarshalledRuntime.InvokeUnmarshalled<AddBlobStruct, TEntity, string>("dnetindexeddbinterop.updateBlobItem", addblob, item);
+            return await _jsRuntime.InvokeAsync<string>("dnetindexeddbinterop.updateBlobItem", _indexedDbDatabaseModel, objectStoreName, item, mimeType, key);
         }
 
 
